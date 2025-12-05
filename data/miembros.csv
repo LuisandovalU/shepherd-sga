@@ -1,0 +1,6 @@
+id,nombre,region,racha_asistencia,riesgo_abandono
+1,Luis Alberto Sandoval,Norte,5,False
+2,Juan Perez,Sur,0,True
+3,Maria Gonzalez,Este,12,False
+4,Ana Lopez,Oeste,2,False
+5,Carlos Ruiz,Norte,8,False
