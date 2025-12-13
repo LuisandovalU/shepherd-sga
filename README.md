@@ -1,60 +1,77 @@
-# 🛡️ SHEPHERD: Sistema de Gestión de Almas (SGA)
+<div align="center">
 
-![Status](https://img.shields.io/badge/Status-Prototipo-blue) ![Tech](https://img.shields.io/badge/Stack-Python%20|%20Streamlit-green)
+# SHEPHERD
+### Sistema de Inteligencia de Seguimiento 
 
-> *"Sé diligente en conocer el estado de tus ovejas, y mira con atención por tus rebaños."* — Proverbios 27:23
+![Version](https://img.shields.io/badge/version-1.0.0-blue.svg?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-En_Desarrollo-orange.svg?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B.svg?style=for-the-badge&logo=streamlit&logoColor=white)
 
-## 📖 Descripción del Proyecto
-Shepherd es una **Progressive Web App (PWA)** diseñada para digitalizar y optimizar el proceso de asistencia en comunidades eclesiásticas.
-El problema actual es la falta de datos estructurados para la toma de decisiones pastorales (quién falta, por qué falta, retención de visitas). **Shepherd** soluciona esto transformando el pase de lista manual en un sistema de **Inteligencia de Negocios (BI)** pastoral.
+**Misión:** Transformar datos en cuidado real. Que ninguna *lamb* se pierda.
 
----
+[Ver Documentación Técnica](#arquitectura-de-software) • [Reportar Bug](https://github.com/) • [Solicitar Feature](https://github.com/)
 
-## ⚙️ Requerimientos del Sistema
-
-### ✅ Funcionales
-1.  **Registro de Asistencia:** Formulario para capturar Nombre, Fecha, Evento y Estado (Asistió/Falta).
-2.  **Gestión de Justificaciones:** Si el usuario falta, el sistema debe solicitar el motivo (Enfermedad, Trabajo, etc.).
-3.  **Persistencia de Datos:** Almacenamiento local en base de datos plana (`asistencia.csv`).
-4.  **Dashboard en Tiempo Real:** Visualización de métricas clave (Total Asistentes, Visitas Nuevas, Tasa de Ausencia).
-
-### 🚀 No Funcionales
-1.  **Diseño Mobile-First:** Interfaz optimizada para uso en smartphones (zona del pulgar).
-2.  **Usabilidad:** UX intuitiva para usuarios no técnicos (ujieres/voluntarios).
-3.  **Rendimiento:** Carga de interfaz en < 2 segundos.
+</div>
 
 ---
 
-## 📐 Arquitectura y Procesos (UML)
+## 1.  Visión y Alcance
 
-### 1. Diagrama de Casos de Uso
-Describe quién interactúa con el sistema y qué puede hacer.
+### 📋 Ficha Técnica
+| Rol | Responsable | Fecha |
+| :--- | :--- | :--- |
+| **Autor** | Luis Alberto (Ingeniero de Datos & Lead Dev) | Dic 2025 |
+| **Tipo** | Aplicación Web Progresiva (PWA) | MVP |
 
+###  Definición del Problema
+El seguimiento manual actual genera "ceguera de datos".
+> **El problema real:** *El tiempo dedicado a tomar lista (40s/persona) roba tiempo de ministración, y no nos damos cuenta cuando alguien deja de venir hasta que es demasiado tarde.*
+
+###  Propósito del Sistema
+**SHEPHERD** no es solo una lista de asistencia, es **Inteligencia de Seguimiento**.
+
+* **Misión Técnica:** Reducir registro a **< 3 segundos** por persona.
+* **Misión Espiritual:** Alertas en tiempo real para activar el cuidado pastoral.
+
+---
+
+## 2. ⚙️ Requerimientos del Sistema
+
+### 2.1 Requerimientos Funcionales (Core)
+
+| ID | Módulo | Descripción |
+| :--- | :--- | :--- |
+| `RF-01` | **Contexto** | Configuración única de evento/región al inicio (sin repetir datos). |
+| `RF-02` | **Búsqueda** | Motor híbrido: busca por nombre completo o iniciales (ej: `ls` = Luis Sandoval). |
+| `RF-03` | **One-Tap** | Registro asíncrono. Un toque = guardado en nube. |
+| `RF-04` | **Riesgo** | **Churn Prediction:** Si `Faltas ≥ 3` → 🔴 **ALERTA ROJA**. |
+| `RF-05` | **Justificar** | Submenú obligatorio para causas: *Enfermedad, Trabajo, Viaje*. |
+
+### 2.2 Requerimientos No Funcionales (KPIs)
+
+-  **Latencia:** Búsqueda en caché local **< 100 ms**.
+-  **Concurrencia:** Soporte para **10+ líderes** escribiendo simultáneamente.
+-  **Mobile-First:** Botones grandes (min 48px), sin ruido visual.
+-  **Persistencia:** Google Sheets API (MVP) -> SQL (Futuro).
+
+---
+
+## 3.  Arquitectura de Software
+
+Utilizamos un patrón **MVC (Modelo-Vista-Controlador)** para garantizar orden y escalabilidad.
+
+###  Stack Tecnológico
+* **Frontend:** `Python` + `Streamlit` (CSS Custom).
+* **Backend:** `Python 3.10+` (Lógica de Negocio).
+* **Data:** `Pandas` (Memoria) + `Google Sheets API`.
+
+###  Diagrama de Flujo de Datos
 ```mermaid
-usecaseDiagram
-    actor "Líder / Ujier" as Admin
-    package "Sistema Shepherd" {
-        usecase "Registrar Asistencia" as UC1
-        usecase "Registrar Visita Nueva" as UC2
-        usecase "Visualizar Métricas" as UC3
-        usecase "Exportar Reporte CSV" as UC4
-    }
-    Admin --> UC1
-    Admin --> UC2
-    Admin --> UC3
-    Admin --> UC4
-
-
-    graph TD
-    A[Inicio: Abrir App] --> B{¿Es usuario nuevo?}
-    B -- Sí --> C[Ingresar Datos Completos]
-    B -- No --> D[Seleccionar de Lista]
-    C --> E[Seleccionar Estado]
-    D --> E
-    E --> F{¿Asistió?}
-    F -- Sí --> G[Marcar Presente]
-    F -- No --> H[Ingresar Motivo de Falta]
-    G --> I[Guardar en CSV]
-    H --> I
-    I --> J[Actualizar Dashboard]
-    J --> K[Fin]
+graph TD;
+    A[📱 CLIENTE Móvil] -->|Interacción| B( VISTA UI/UX);
+    B --> |Renderiza| C{⚙️ CONTROLADOR};
+    C --> |¿Es Búsqueda?| D[Servicio de Datos];
+    C --> |¿Es Registro?| D;
+    D --> |API Request| E[(☁️ Google Sheets)];
+    E -.-> |Sync| D;
